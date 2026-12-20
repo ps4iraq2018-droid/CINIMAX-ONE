@@ -1,1 +1,27 @@
-
+name: Build CINIMAX ONE APK
+on: [push, workflow_dispatch]
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -o CINIMAX_ONE_Flutter_v1.0_Final.zip -d work_app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build APK
+        working-directory: work_app/cinimax_one_flutter
+        run: |
+          flutter create . --org com.cinimax --project-name cinimax_one --platforms=android
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CINIMAX_ONE_release_apk
+          path: work_app/cinimax_one_flutter/build/app/outputs/flutter-apk/app-release.apk
